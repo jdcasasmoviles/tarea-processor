@@ -1,0 +1,13 @@
+{
+  "namespace": "com.example.domain.model.avro",
+  "type": "record",
+  "name": "TareaAvro",
+  "fields": [
+    {"name": "id", "type": "string"},
+    {"name": "titulo", "type": "string"},
+    {"name": "descripcion", "type": ["null", "string"], "default": null},
+    {"name": "prioritaria", "type": "boolean"},
+    {"name": "cargoAsignado", "type": {"type": "enum", "name": "CargoEnum", "symbols": ["ESPECIALISTA", "JUNIOR", "SENIOR"]}},
+    {"name": "fechaLimite", "type": ["null", {"type": "long", "logicalType": "timestamp-millis"}], "default": null}
+  ]
+}

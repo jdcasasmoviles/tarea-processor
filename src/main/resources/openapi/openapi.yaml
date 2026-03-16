@@ -1,0 +1,283 @@
+openapi: 3.0.1
+info:
+  title: Tarea Processor API
+  description: API para procesar tareas y enviar las prioritarias de especialista a Kafka
+  version: 1.0.0
+  contact:
+    name: Equipo de Desarrollo
+    email: dev@example.com
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+
+servers:
+  - url: http://localhost:8080/api
+    description: Servidor local de desarrollo
+  - url: https://api.example.com/v1
+    description: Servidor de producción
+
+tags:
+  - name: Tareas
+    description: Operaciones relacionadas con el procesamiento de tareas
+
+paths:
+  /tareas/procesar:
+    post:
+      tags:
+        - Tareas
+      summary: Procesar lista de tareas
+      description: |
+        Recibe una lista de tareas, filtra aquellas que son prioritarias y están asignadas a especialistas,
+        y las envía a un tópico de Kafka. Retorna un resumen del procesamiento.
+      operationId: procesarTareas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              minItems: 1
+              maxItems: 1000
+              items:
+                $ref: '#/components/schemas/TareaRequest'
+            examples:
+              ejemploBasico:
+                summary: Ejemplo básico de tareas
+                value:
+                  - id: "TASK-001"
+                    titulo: "Revisión de código"
+                    descripcion: "Revisar PR #123"
+                    prioritaria: true
+                    cargoAsignado: "ESPECIALISTA"
+                    fechaLimite: 1710547200000
+                  - id: "TASK-002"
+                    titulo: "Documentación"
+                    descripcion: "Actualizar README"
+                    prioritaria: false
+                    cargoAsignado: "JUNIOR"
+              ejemploMultiplesTareas:
+                summary: Múltiples tareas con diferentes prioridades
+                value:
+                  - id: "TASK-001"
+                    titulo: "Bug crítico en producción"
+                    prioritaria: true
+                    cargoAsignado: "ESPECIALISTA"
+                  - id: "TASK-002"
+                    titulo: "Revisión de seguridad"
+                    prioritaria: true
+                    cargoAsignado: "SENIOR"
+                  - id: "TASK-003"
+                    titulo: "Tarea rutinaria"
+                    prioritaria: false
+                    cargoAsignado: "JUNIOR"
+      responses:
+        '200':
+          description: Tareas procesadas exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcesarTareasResponse'
+              examples:
+                exitoConEnvio:
+                  summary: Éxito con envío a Kafka
+                  value:
+                    exitoso: true
+                    mensaje: "Todas las tareas publicadas exitosamente"
+                    cantidadProcesada: 2
+                exitoSinTareas:
+                  summary: Éxito sin tareas prioritarias
+                  value:
+                    exitoso: true
+                    mensaje: "No hay tareas prioritarias para especialista"
+                    cantidadProcesada: 0
+        '400':
+          description: Petición inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                validacionErrores:
+                  value:
+                    statusCode: 400
+                    codigo: "BAD_REQUEST"
+                    mensaje: "Error de validación"
+                    detalles:
+                      - campo: "id"
+                        error: "El ID es requerido"
+                      - campo: "cargoAsignado"
+                        error: "El cargo asignado es requerido"
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                errorGeneral:
+                  value:
+                    statusCode: 500
+                    codigo: "INTERNAL_ERROR"
+                    mensaje: "Error interno del servidor"
+        '503':
+          description: Servicio no disponible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                kafkaNoDisponible:
+                  value:
+                    statusCode: 503
+                    codigo: "SERVICE_UNAVAILABLE"
+                    mensaje: "Kafka no está disponible temporalmente"
+        '504':
+          description: Error de Timeout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                errorTimeout:
+                  value:
+                    statusCode: 504
+                    codigo: "TIME_OUT"
+                    mensaje: "Error de Timeout"
+                    detalles:
+                      - campo: "Detalle StackTrace"
+                        error: "Exception Message"
+        '429':
+          description: Demasiadas peticiones
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                rateLimit:
+                  value:
+                    statusCode: 429
+                    codigo: "TOO_MANY_REQUESTS"
+                    mensaje: "Ha excedido el límite de 60 peticiones por segundo"
+components:
+  schemas:
+    TareaRequest:
+      type: object
+      required:
+        - id
+        - titulo
+        - cargoAsignado
+      properties:
+        id:
+          type: string
+          description: Identificador único de la tarea
+          pattern: '^[A-Za-z0-9-_]+$'
+          minLength: 3
+          maxLength: 50
+          example: "TASK-001"
+        titulo:
+          type: string
+          description: Título descriptivo de la tarea
+          minLength: 3
+          maxLength: 200
+          example: "Implementar nueva funcionalidad"
+        descripcion:
+          type: string
+          description: Descripción detallada de la tarea
+          maxLength: 1000
+          example: "Desarrollar el endpoint de procesamiento de tareas"
+        prioritaria:
+          type: boolean
+          description: Indica si la tarea es prioritaria
+          default: false
+          example: true
+        cargoAsignado:
+          type: string
+          description: Cargo al que está asignada la tarea
+          enum:
+            - ESPECIALISTA
+            - JUNIOR
+            - SENIOR
+          example: "ESPECIALISTA"
+        fechaLimite:
+          type: integer
+          description: Fecha límite en timestamp (milisegundos desde epoch)
+          format: int64
+          minimum: 0
+          example: 1710547200000
+
+    ProcesarTareasResponse:
+      type: object
+      properties:
+        exitoso:
+          type: boolean
+          description: Indica si el procesamiento fue exitoso
+          example: true
+        mensaje:
+          type: string
+          description: Mensaje descriptivo del resultado
+          example: "Todas las tareas publicadas exitosamente"
+        cantidadProcesada:
+          type: integer
+          description: Número de tareas procesadas y enviadas a Kafka
+          minimum: 0
+          example: 2
+      required:
+        - exitoso
+        - mensaje
+        - cantidadProcesada
+
+    ErrorResponse:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          description: Número de code http
+          example: 500
+        codigo:
+          type: string
+          description: Código de error específico
+          enum:
+            - BAD_REQUEST
+            - VALIDATION_ERROR
+            - KAFKA_ERROR
+            - INTERNAL_ERROR
+            - SERVICE_UNAVAILABLE
+            - TOO_MANY_REQUESTS
+            - TIME_OUT
+          example: "KAFKA_ERROR"
+        mensaje:
+          type: string
+          description: Mensaje descriptivo del error
+          example: "Error publicando tareas en Kafka"
+        detalles:
+          type: array
+          description: Detalles adicionales del error (para errores de validación)
+          items:
+            type: object
+            properties:
+              campo:
+                type: string
+                description: Campo que causó el error
+                example: "id"
+              error:
+                type: string
+                description: Descripción del error específico
+                example: "El ID es requerido"
+      required:
+        - statusCode
+        - codigo
+        - mensaje
+
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API Key para autenticación
+
+security:
+  - ApiKeyAuth: []
+
+externalDocs:
+  description: Documentación completa de la API
+  url: http://example.com/api-docs
