@@ -1,0 +1,16 @@
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\target\generated-sources\openapi\src\gen\java\com\example\api\model\TareaRequest.java
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\target\generated-sources\avro\com\example\domain\model\avro\TareaAvro.java
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\src\main\java\org\example\infrastructure\adapter\input\TimeoutExceptionMapper.java
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\target\generated-sources\openapi\src\gen\java\com\example\api\model\ErrorResponseDetallesInner.java
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\src\main\java\org\example\infrastructure\adapter\input\mapper\TareaMapper.java
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\src\main\java\org\example\infrastructure\adapter\input\TareaController.java
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\target\generated-sources\avro\com\example\domain\model\avro\CargoEnum.java
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\src\main\java\org\example\domain\ports\output\TareaKafkaPublisher.java
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\target\generated-sources\openapi\src\gen\java\com\example\api\model\ProcesarTareasResponse.java
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\src\main\java\org\example\application\usercases\ProcesarTareasUseCase.java
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\target\generated-sources\openapi\src\gen\java\com\example\RestResourceRoot.java
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\target\generated-sources\openapi\src\gen\java\com\example\api\model\ErrorResponse.java
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\src\main\java\org\example\infrastructure\adapter\output\TareaKafkaPublisherAdapter.java
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\target\generated-sources\openapi\src\gen\java\com\example\api\TareasApi.java
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\target\generated-sources\openapi\src\gen\java\com\example\RestApplication.java
+C:\Users\UsuarioPC\Documents\REPOSITORIO\tarea-processor\src\main\java\org\example\domain\models\Tarea.java

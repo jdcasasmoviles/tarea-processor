@@ -1,0 +1,11 @@
+.openapi-generator-ignore
+README.md
+pom.xml
+src/gen/java/com/example/RestApplication.java
+src/gen/java/com/example/RestResourceRoot.java
+src/gen/java/com/example/api/TareasApi.java
+src/gen/java/com/example/api/model/ErrorResponse.java
+src/gen/java/com/example/api/model/ErrorResponseDetallesInner.java
+src/gen/java/com/example/api/model/ProcesarTareasResponse.java
+src/gen/java/com/example/api/model/TareaRequest.java
+src/main/openapi/openapi.yaml

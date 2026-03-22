@@ -9,7 +9,7 @@ networks:  # Definir la red primero
 
 services:
   zookeeper:
-    image: confluentinc/cp-zookeeper:7.3.0
+    image: confluentinc/cp-zookeeper:7.5.0
     container_name: zookeeper
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
@@ -35,7 +35,7 @@ services:
         max-file: "3"        
 
   kafka:
-    image: confluentinc/cp-kafka:7.3.0
+    image: confluentinc/cp-kafka:7.5.0
     container_name: kafka
     depends_on:
       zookeeper:
@@ -67,7 +67,7 @@ services:
       KAFKA_LOG_CLEANER_ENABLE: "true"
       KAFKA_LOG_RETENTION_CHECK_INTERVAL_MS: 300000
     healthcheck:
-      test: ["CMD-SHELL", "kafka-topics --bootstrap-server localhost:9092 --list || exit 1"]
+      test: ["CMD-SHELL", "pgrep -f 'kafka\\.Kafka' >/dev/null && nc -z localhost 9092 && echo srvr | nc zookeeper 2181 2>/dev/null | grep -q Mode"]  
       interval: 10s
       timeout: 10s
       retries: 5
@@ -106,7 +106,7 @@ services:
     ports:
       - "8081:8081"
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8081/subjects || exit 1"]
+      test: ["CMD", "curl", "-f", "http://localhost:8081/subjects"]
       interval: 10s
       timeout: 5s
       retries: 5
